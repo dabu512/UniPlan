@@ -4,7 +4,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link, useLocation, useNavigate } from "react-router";
 import type { Profile } from "@uniplan/contracts";
-import { Icon } from "../../icons";
 import { Field } from "../../Editors";
 import { api, isRecord } from "../../client";
 import { authFormSchema, serverErrors } from "../../lib/forms";
@@ -12,6 +11,18 @@ import type { AuthForm } from "../../lib/forms";
 import { clearPrivateCache, sessionKey } from "../../lib/query-cache";
 import { safeReturnPath } from "../../lib/routes";
 import { GoogleSignIn } from './GoogleSignIn';
+import { TimetablePreview } from "./TimetablePreview";
+
+function AuthLogo() {
+  return (
+    <svg className="auth-logo" width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
+      <rect x="1" y="1" width="12" height="12" rx="3" fill="#2f5bd3" />
+      <rect x="15" y="1" width="12" height="12" rx="3" fill="#e8892b" />
+      <rect x="1" y="15" width="12" height="12" rx="3" fill="#1a9c8c" />
+      <rect x="15" y="15" width="12" height="12" rx="3" fill="#15204a" />
+    </svg>
+  );
+}
 
 export function AuthScreen({ registering }: { registering: boolean }) {
   const navigate = useNavigate(),
@@ -61,36 +72,32 @@ export function AuthScreen({ registering }: { registering: boolean }) {
     <div className="auth-page backend-app">
       <div className="auth-visual">
         <div className="auth-brand">
-          <div className="brand-mark">
-            <Icon name="calendar" />
-          </div>
+          <AuthLogo />
           <strong>UniPlan</strong>
         </div>
         <div className="auth-message">
-          <h1>
-            Quản lý học kỳ <br />
-            <em>của bạn.</em>
-          </h1>
+          <h1>Cả tuần học, gói trong một màn hình.</h1>
           <p>
-            Lịch học, deadline và tiến độ của từng môn trong cùng một không
-            gian.
+            Lịch học, hạn nộp và tiến độ từng môn hiện cùng lúc, tô màu theo
+            môn để bạn nhìn là biết.
           </p>
         </div>
-        <div className="auth-orbit" aria-hidden="true">
-          <i />
-          <i />
-          <i />
-        </div>
+        <TimetablePreview />
       </div>
       <div className="auth-form-wrap">
         <form className="auth-form" onSubmit={submit} noValidate>
           <div className="mobile-auth-brand">
-            <div className="brand-mark">
-              <Icon name="calendar" />
-            </div>
+            <AuthLogo />
             <strong>UniPlan</strong>
           </div>
-          <h2>{registering ? "Đăng ký tài khoản" : "Đăng nhập UniPlan"}</h2>
+          <div className="auth-heading">
+            <h2>{registering ? "Đăng ký tài khoản" : "Đăng nhập"}</h2>
+            <p>
+              {registering
+                ? "Tạo tài khoản để bắt đầu sắp xếp học kỳ của bạn."
+                : "Tiếp tục với học kỳ đang học của bạn."}
+            </p>
+          </div>
           {registering && (
             <Field label="Họ và tên" error={errors.name?.message}>
               <input
@@ -133,12 +140,14 @@ export function AuthScreen({ registering }: { registering: boolean }) {
             </div>
           </Field>
           {!registering && (
-            <label className="auth-remember">
-              <input type="checkbox" {...register("remember")} /> Ghi nhớ đăng
-              nhập
-            </label>
+            <div className="auth-options">
+              <label className="auth-remember">
+                <input type="checkbox" {...register("remember")} /> Ghi nhớ
+                đăng nhập
+              </label>
+              <Link to="/forgot-password">Quên mật khẩu?</Link>
+            </div>
           )}
-          {!registering && <Link to="/forgot-password">Quên mật khẩu?</Link>}
           {errors.root?.server?.message && (
             <p className="form-error" role="alert">
               {errors.root.server.message}
