@@ -42,7 +42,7 @@ try {
     for (const size of [{ width: 1440, height: 900 }, { width: 1280, height: 720 }]) {
       await page.setViewportSize(size);
       const routes = [
-        ['dashboard', 'Bạn nên làm gì tiếp theo?'], ['deadlines', 'Thêm deadline'],
+        ['dashboard', 'Nên làm tiếp'], ['deadlines', 'Thêm deadline'],
         ['subjects', 'Thêm môn học'], ['semesters', 'Tạo học kỳ'],
         ['calendar', 'Thêm sự kiện'], ['statistics', 'Tỷ lệ hoàn thành theo tuần'], ['profile', 'Chỉnh sửa hồ sơ'],
       ];

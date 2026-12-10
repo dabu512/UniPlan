@@ -11,18 +11,8 @@ import type { AuthForm } from "../../lib/forms";
 import { clearPrivateCache, sessionKey } from "../../lib/query-cache";
 import { safeReturnPath } from "../../lib/routes";
 import { GoogleSignIn } from './GoogleSignIn';
+import { BrandLogo } from '../../icons';
 import { TimetablePreview } from "./TimetablePreview";
-
-function AuthLogo() {
-  return (
-    <svg className="auth-logo" width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
-      <rect x="1" y="1" width="12" height="12" rx="3" fill="#2f5bd3" />
-      <rect x="15" y="1" width="12" height="12" rx="3" fill="#e8892b" />
-      <rect x="1" y="15" width="12" height="12" rx="3" fill="#1a9c8c" />
-      <rect x="15" y="15" width="12" height="12" rx="3" fill="#15204a" />
-    </svg>
-  );
-}
 
 export function AuthScreen({ registering }: { registering: boolean }) {
   const navigate = useNavigate(),
@@ -72,7 +62,7 @@ export function AuthScreen({ registering }: { registering: boolean }) {
     <div className="auth-page backend-app">
       <div className="auth-visual">
         <div className="auth-brand">
-          <AuthLogo />
+          <BrandLogo className="auth-logo" />
           <strong>UniPlan</strong>
         </div>
         <div className="auth-message">
@@ -87,7 +77,7 @@ export function AuthScreen({ registering }: { registering: boolean }) {
       <div className="auth-form-wrap">
         <form className="auth-form" onSubmit={submit} noValidate>
           <div className="mobile-auth-brand">
-            <AuthLogo />
+            <BrandLogo className="auth-logo" />
             <strong>UniPlan</strong>
           </div>
           <div className="auth-heading">

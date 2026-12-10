@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type {
+  CSSProperties,
   HTMLInputTypeAttribute,
   InputHTMLAttributes,
   ReactNode,
@@ -66,10 +67,14 @@ export function Modal({
   title,
   onClose,
   children,
+  className = "",
+  style,
 }: {
   title: string;
   onClose: () => void;
   children: ReactNode;
+  className?: string;
+  style?: CSSProperties;
 }) {
   const card = useRef<HTMLElement>(null);
   const previousFocus = useRef(document.activeElement);
@@ -104,7 +109,8 @@ export function Modal({
       <section
         ref={card}
         tabIndex={-1}
-        className="modal-card backend-modal"
+        className={`modal-card backend-modal ${className}`.trim()}
+        style={style}
         role="dialog"
         aria-modal="true"
         aria-label={title}

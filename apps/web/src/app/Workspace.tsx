@@ -25,7 +25,7 @@ import type {
   RecordId,
   RecordType,
 } from "../ui-types";
-import { Icon } from "../icons";
+import { BrandLogo, Icon } from "../icons";
 import { Picker, ProfileEditor, RecordEditor } from "../Editors";
 import {
   CalendarPage,
@@ -33,11 +33,12 @@ import {
   DeadlineDetails,
   DeadlinePage,
   Heading,
+  Meter,
   SemesterPage,
   SubjectPage,
   Waiting,
 } from "../Pages";
-import { activeTerm, api, errorMessage, formatDateTime } from "../client";
+import { activeTerm, api, errorMessage, formatDate, formatDateTime, today } from "../client";
 import { useCurrentUser } from "./session";
 import { useApiMutation, useApiQuery } from "../lib/queries";
 import { clearPrivateCache, sessionKey } from "../lib/query-cache";
@@ -52,6 +53,19 @@ const navigation = [
   ["statistics", "Thống kê", "chart"],
   ["profile", "Hồ sơ & cài đặt", "user"],
 ] as const;
+const termElapsed = (term: Semester) => {
+  const span = Date.parse(term.end) - Date.parse(term.start);
+  return span > 0 ? Math.min(100, Math.max(0, Math.round(((Date.parse(today()) - Date.parse(term.start)) / span) * 100))) : 0;
+};
+const termProgress = (term: Semester) => {
+  const now = today();
+  if (now < term.start) return `Bắt đầu ${formatDate(term.start)}`;
+  if (now > term.end) return `Đã kết thúc ${formatDate(term.end)}`;
+  const week = Math.floor((Date.parse(now) - Date.parse(term.start)) / 604_800_000) + 1;
+  const weeks = Math.ceil((Date.parse(term.end) - Date.parse(term.start) + 86_400_000) / 604_800_000);
+  const left = Math.round((Date.parse(term.end) - Date.parse(now)) / 86_400_000);
+  return `Tuần ${week} / ${weeks} · còn ${left} ngày`;
+};
 const initials = (name: string) =>
   name
     .trim()
@@ -263,12 +277,9 @@ export default function Workspace({
     <div className="app-shell backend-app">
       <aside className={`sidebar ${mobile ? "open" : ""}`}>
         <div className="brand">
-          <div className="brand-mark">
-            <Icon name="calendar" />
-          </div>
+          <BrandLogo className="brand-mark" size={30} />
           <div>
             <strong>UniPlan</strong>
-            <span>Lịch học sinh viên</span>
           </div>
           <button
             className="icon-btn side-close"
@@ -294,6 +305,13 @@ export default function Workspace({
             </button>
           ))}
         </nav>
+        {term && (
+          <div className="term-progress">
+            <strong>{term.name}</strong>
+            <span>{termProgress(term)}</span>
+            <Meter value={termElapsed(term)} />
+          </div>
+        )}
         <div className="sidebar-bottom">
           <button onClick={signOut} disabled={logout.isPending}>
             <Icon name="logout" />
@@ -381,6 +399,8 @@ export default function Workspace({
                     notifications.data.items.map((item) => (
                       <button
                         className={`notice reminder-item ${item.level === "soon" ? "" : "urgent"}`}
+                        data-level={item.level}
+                        data-unread={!item.read || undefined}
                         key={item.id}
                         onClick={() => {
                           if (!item.read)
