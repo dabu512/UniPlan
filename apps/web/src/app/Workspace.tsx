@@ -25,7 +25,7 @@ import type {
   RecordId,
   RecordType,
 } from "../ui-types";
-import { BrandLogo, Icon } from "../icons";
+import { Icon } from "../icons";
 import { Picker, ProfileEditor, RecordEditor } from "../Editors";
 import {
   CalendarPage,
@@ -43,6 +43,8 @@ import { useCurrentUser } from "./session";
 import { useApiMutation, useApiQuery } from "../lib/queries";
 import { clearPrivateCache, sessionKey } from "../lib/query-cache";
 import { ProfilePage } from "../features/profile/ProfilePage";
+import { AppSidebar } from "./AppSidebar";
+import { ThemeSwitch } from "./ThemeSwitch";
 
 const navigation = [
   ["dashboard", "Tổng quan", "grid"],
@@ -110,6 +112,7 @@ export default function Workspace({
   });
 
   const [mobile, setMobile] = useState(false);
+  const [rail, setRail] = useState(() => localStorage.getItem("uniplan-sidebar-rail") === "1");
   const [editor, setEditor] = useState<EditorState | null>(null);
   const [profileEditor, setProfileEditor] = useState<
     "profile" | "password" | null
@@ -275,50 +278,32 @@ export default function Workspace({
   const pageBusy = !semesters.data || !courses.data;
   return (
     <div className="app-shell backend-app">
-      <aside className={`sidebar ${mobile ? "open" : ""}`}>
-        <div className="brand">
-          <BrandLogo className="brand-mark" size={30} />
-          <div>
-            <strong>UniPlan</strong>
-          </div>
-          <button
-            className="icon-btn side-close"
-            onClick={() => setMobile(false)}
-            aria-label="Đóng menu"
-          >
-            <Icon name="x" />
-          </button>
-        </div>
-        <nav className="side-nav">
-          {navigation.map(([key, label, icon]) => (
-            <button
-              key={key}
-              className={route.key === key ? "active" : ""}
-              aria-current={route.key === key ? "page" : undefined}
-              onClick={() => {
-                go(key);
-                setMobile(false);
-              }}
-            >
-              <Icon name={icon} />
-              <span>{label}</span>
-            </button>
-          ))}
-        </nav>
-        {term && (
-          <div className="term-progress">
-            <strong>{term.name}</strong>
-            <span>{termProgress(term)}</span>
-            <Meter value={termElapsed(term)} />
-          </div>
-        )}
-        <div className="sidebar-bottom">
-          <button onClick={signOut} disabled={logout.isPending}>
-            <Icon name="logout" />
-            <span>Đăng xuất</span>
-          </button>
-        </div>
-      </aside>
+      <AppSidebar
+        items={navigation}
+        active={route.key}
+        onPick={(key) => {
+          go(key);
+          setMobile(false);
+        }}
+        rail={rail}
+        onRail={(next) => {
+          setRail(next);
+          localStorage.setItem("uniplan-sidebar-rail", next ? "1" : "0");
+        }}
+        open={mobile}
+        onClose={() => setMobile(false)}
+        onSignOut={signOut}
+        signingOut={logout.isPending}
+        footer={
+          term && (
+            <div className="term-progress">
+              <strong>{term.name}</strong>
+              <span>{termProgress(term)}</span>
+              <Meter value={termElapsed(term)} />
+            </div>
+          )
+        }
+      />
       {mobile && <div onClick={() => setMobile(false)} className="scrim" />}
       <main className="main-content">
         <header className="topbar">
@@ -359,17 +344,11 @@ export default function Workspace({
                 onChange={(e) => setSelectedTerm(Number(e.target.value))}
               />
             )}
-            <button
-              className="icon-btn theme-control"
-              onClick={() =>
-                updateProfile({
-                  theme: user.theme === "dark" ? "light" : "dark",
-                })
-              }
-              aria-label="Đổi chế độ sáng tối"
-            >
-              <Icon name={user.theme === "dark" ? "sun" : "moon"} />
-            </button>
+            <ThemeSwitch
+              className="theme-control"
+              dark={user.theme === "dark"}
+              onChange={(dark) => updateProfile({ theme: dark ? "dark" : "light" })}
+            />
             <div className="notification-wrap">
               <button
                 className="icon-btn notification-btn"
